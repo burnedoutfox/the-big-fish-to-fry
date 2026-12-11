@@ -2,7 +2,7 @@ import html
 
 import streamlit as st
 
-st.set_page_config(q
+st.set_page_config(
     page_title="big fish to fry",
     layout="centered",
     initial_sidebar_state="collapsed",
