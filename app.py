@@ -1,34 +1,66 @@
+import base64
 import html
+from pathlib import Path
 
 import streamlit as st
 
 st.set_page_config(
-    page_title="big fish to fry",
+    page_title="are you a werewolf?",
     layout="centered",
     initial_sidebar_state="collapsed",
 )
 
-CREATURES = ["Vampire", "Werewolf", "Angel", "Siren"]
-HANGOUTS = [
-    "Listening to music",
-    "Grabbing coffee",
-    "Thrift run",
-    "Gaming / arcade",
-    "Just chilling and talking",
-]
-
-# how each answer reads inside the final message
-HANGOUT_PHRASE = {
-    "Listening to music": "Listening to music",
+# each option has a "wolf points" value that feeds the certainty score
+Q1 = {
+    "q": "The full moon rises. What do you say?",
+    "options": {
+        "awoo": 3,
+        "awoooooooooooo": 4,
+        "nothing. I just stare at it menacingly": 2,
+        "“is it just me or is it hairy in here”": 3,
+    },
+}
+Q2 = {
+    "q": "How do you feel about squirrels?",
+    "options": {
+        "neutral. they live their life, I live mine": 0,
+        "deeply suspicious of them": 2,
+        "I could take one": 3,
+        "I have chased one before and I’m not proud of it": 4,
+    },
+}
+Q3 = {
+    "q": "Someone throws a stick. You:",
+    "options": {
+        "pretend I didn’t see it": 1,
+        "go get it, but with dignity": 3,
+        "already gone. I’m getting it": 4,
+        "bring back a bigger stick": 4,
+    },
+}
+HANGOUTS = {
+    "Late-night drive + good playlist": "a late-night drive with a good playlist",
     "Grabbing coffee": "grabbing coffee",
     "Thrift run": "a thrift run",
     "Gaming / arcade": "the arcade or some gaming",
-    "Just chilling and talking": "just hanging out and talking",
+    "Just vibing & talking": "just hanging out and talking",
 }
+
+IMG_DIR = Path(__file__).parent
+
+
+def img_tag(name, cls):
+    # inline the picture so it can be styled; skip quietly if the file isn't there
+    path = IMG_DIR / name
+    if not path.exists():
+        return ""
+    data = base64.b64encode(path.read_bytes()).decode()
+    return f'<img class="{cls}" src="data:image/jpeg;base64,{data}" alt="">'
+
 
 CSS = """
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=IBM+Plex+Mono:wght@400;500;700&display=swap');
 
 :root {
     --bg: #0e0e11;
@@ -49,10 +81,10 @@ html, body, .stApp, [data-testid="stAppViewContainer"] {
     color: var(--text);
     font-family: 'IBM Plex Mono', ui-monospace, monospace;
 }
-.block-container { max-width: 440px !important; padding: 3.5rem 1.25rem 3rem !important; }
+.block-container { max-width: 440px !important; padding: 3rem 1.25rem 3rem !important; }
 p, span, label, div { color: var(--text); }
 
-.tag, .copy, .picks, .note { font-family: 'IBM Plex Mono', ui-monospace, monospace !important; }
+.tag, .copy, .picks, .note, .fine { font-family: 'IBM Plex Mono', ui-monospace, monospace !important; }
 .tag { font-size: .75rem; color: var(--dim); letter-spacing: .02em; }
 .tag b { color: var(--accent); font-weight: 500; }
 
@@ -67,7 +99,11 @@ h1.big {
 }
 h1.big i { color: var(--accent); }
 
-.copy { font-size: .9rem; line-height: 1.65; color: var(--dim); margin: 0 0 2rem; }
+.copy { font-size: .9rem; line-height: 1.65; color: var(--dim); margin: 0 0 1.6rem; }
+
+.howl { display: block; width: 132px; height: 132px; object-fit: cover; border-radius: 3px; border: 1px solid var(--line); margin: 0 0 1.6rem; }
+.meme { display: block; width: 100% !important; max-width: 260px !important; height: auto !important; object-fit: cover !important; border-radius: 3px; border: 1px solid var(--line); margin: 1.8rem auto 0; }
+.meme-cap { text-align: center; font-size: .78rem; color: var(--dim); margin-top: .6rem; font-family: 'IBM Plex Mono', monospace !important; }
 
 .q {
     font-family: 'Instrument Serif', Georgia, serif;
@@ -111,15 +147,40 @@ div[role="radiogroup"] > div:has(input:checked) p { color: #fff !important; }
 }
 .st-key-back .stButton > button p { color: var(--dim) !important; font-size: .8rem !important; }
 
+/* result */
+.score { display: flex; align-items: baseline; gap: .6rem; margin: -.2rem 0 .3rem; }
+.score .n { font-family: 'Instrument Serif', Georgia, serif; font-size: 2.4rem; color: var(--accent); line-height: 1; }
+.score .l { font-size: .8rem; color: var(--dim); }
+.bar { height: 4px; background: var(--line); border-radius: 2px; margin-bottom: 1.4rem; overflow: hidden; }
+.bar div { height: 100%; background: var(--accent); }
+
+.picks { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1.2rem; font-size: .82rem; }
+.picks .k { color: var(--dim); }
+
+/* the "no awoo" sign */
+.sign {
+    margin: 1.6rem auto 0;
+    max-width: 290px;
+    background: #f4f4f0;
+    border: 3px solid #111;
+    outline: 6px solid #f4f4f0;
+    border-radius: 4px;
+    padding: 1rem 1rem .9rem;
+    text-align: center;
+    transform: rotate(-1.5deg);
+}
+.sign * { color: #111 !important; font-family: Arial, Helvetica, sans-serif !important; }
+.sign .no { font-size: 2.2rem; font-weight: 900; letter-spacing: .02em; line-height: 1; }
+.sign .fine { font-size: 1.05rem; font-weight: 700; margin-top: .5rem; font-family: Arial, Helvetica, sans-serif !important; }
+.sign-cap { font-family: 'IBM Plex Mono', monospace !important; text-align: center; font-size: .75rem; color: var(--dim); margin-top: .9rem; }
+
 .card {
     background: var(--card);
     border: 1px solid var(--line);
     border-radius: 3px;
     padding: 1.4rem 1.3rem;
-    margin-top: 1.4rem;
+    margin-top: 1.6rem;
 }
-.picks { display: grid; grid-template-columns: auto 1fr; gap: .45rem 1.2rem; font-size: .85rem; }
-.picks .k { color: var(--dim); }
 .note { font-size: .95rem; line-height: 1.75; margin: 0; }
 .note + .note { margin-top: 1rem; }
 .note em { font-style: normal; color: var(--accent); }
@@ -132,8 +193,11 @@ div[role="radiogroup"] > div:has(input:checked) p { color: #fff !important; }
 """
 st.markdown(CSS, unsafe_allow_html=True)
 
+TOTAL = 4
+
 if "step" not in st.session_state:
     st.session_state.step = 1
+    st.session_state.answers = {}
 
 
 def go(step):
@@ -141,71 +205,108 @@ def go(step):
 
 
 def restart():
+    st.session_state.clear()
     st.session_state.step = 1
-    for k in ("q1", "q2", "creature", "hangout"):
-        st.session_state.pop(k, None)
+    st.session_state.answers = {}
+
+
+def tag(n):
+    st.markdown(f'<div class="tag">// <b>0{n}</b> of 0{TOTAL}</div>', unsafe_allow_html=True)
+
+
+def ask(label, question, options, key):
+    st.markdown(f'<div class="q"><span>{label}</span>{html.escape(question)}</div>', unsafe_allow_html=True)
+    return st.radio(question, list(options), index=None, key=key, label_visibility="collapsed")
 
 
 def intro():
     st.markdown(
-        """
-        <div class="tag">// <b>01</b> of 03</div>
-        <h1 class="big">big fish<br><i>to fry.</i></h1>
-        <p class="copy">two questions.
-        the point of it is at the end.</p>
+        f"""
+        {img_tag("howl.jpg", "howl")}
+        <div class="tag">// <b>01</b> of 04</div>
+        <h1 class="big">are you a<br><i>werewolf?</i></h1>
+        <p class="copy">a scientifically questionable test.<br>
+        four questions. answer honestly. the moon is watching.</p>
         """,
         unsafe_allow_html=True,
     )
-    st.button("initiate", on_click=go, args=(2,), use_container_width=True)
+    st.button("begin test", on_click=go, args=(2,), use_container_width=True)
 
 
-def questions():
-    st.markdown('<div class="tag">// <b>02</b> of 03</div>', unsafe_allow_html=True)
-
-    st.markdown('<div class="q"><span>q1</span>Pick your supernatural alignment:</div>', unsafe_allow_html=True)
-    creature = st.radio("alignment", CREATURES, index=None, key="q1", label_visibility="collapsed")
-
-    st.markdown('<div class="q"><span>q2</span>Ideal low-key hangout vibe:</div>', unsafe_allow_html=True)
-    hangout = st.radio("hangout", HANGOUTS, index=None, key="q2", label_visibility="collapsed")
-
-    if st.button("run diagnostic", use_container_width=True):
-        if creature is None or hangout is None:
-            st.warning("pick one for both first")
+def page_two():
+    tag(2)
+    a1 = ask("q1", Q1["q"], Q1["options"], "a1")
+    a2 = ask("q2", Q2["q"], Q2["options"], "a2")
+    if st.button("next", use_container_width=True):
+        if a1 is None or a2 is None:
+            st.warning("answer both. the moon insists.")
         else:
-            st.session_state.creature = creature
-            st.session_state.hangout = hangout
+            st.session_state.answers.update(howl=a1, squirrels=a2)
             go(3)
             st.rerun()
 
 
-def reveal():
-    creature = st.session_state.creature
-    hangout = st.session_state.hangout
-    activity = html.escape(HANGOUT_PHRASE[hangout])
-    monster = html.escape(creature.lower().replace(" / ", "/"))
+def page_three():
+    tag(3)
+    a3 = ask("q3", Q3["q"], Q3["options"], "a3")
+    a4 = ask("q4", "Ideal low-key hangout (in human form):", HANGOUTS, "a4")
+    if st.button("get results", use_container_width=True):
+        if a3 is None or a4 is None:
+            st.warning("answer both. the moon insists.")
+        else:
+            st.session_state.answers.update(stick=a3, hangout=a4)
+            go(4)
+            st.rerun()
+
+
+def certainty():
+    a = st.session_state.answers
+    pts = Q1["options"][a["howl"]] + Q2["options"][a["squirrels"]] + Q3["options"][a["stick"]]
+    # nobody scores below 87%. that's just science.
+    return min(100, 87 + pts)
+
+
+def result():
+    tag(4)
+    a = st.session_state.answers
+    pct = certainty()
+    activity = html.escape(HANGOUTS[a["hangout"]])
+    howl = html.escape(a["howl"])
 
     st.markdown(
         f"""
-        <div class="tag">// <b>03</b> of 03</div>
-        <h1 class="big">alignment<br><i>verified.</i></h1>
+        <h1 class="big">results:<br><i>werewolf.</i></h1>
+        <div class="score"><span class="n">{pct}%</span><span class="l">certainty</span></div>
+        <div class="bar"><div style="width:{pct}%"></div></div>
 
         <div class="picks">
-            <span class="k">alignment</span><span>{html.escape(creature)}</span>
-            <span class="k">vibe</span><span>{html.escape(hangout)}</span>
+            <span class="k">howl</span><span>{howl}</span>
+            <span class="k">squirrels</span><span>{html.escape(a["squirrels"])}</span>
+            <span class="k">stick</span><span>{html.escape(a["stick"])}</span>
         </div>
 
-        <div class="card">
-            <p class="note">Hey Shahd, Tbh the reason I coded this: we barely talk, but I think you're
-            really cute and i enjoyed talking to you so ,I'd genuinely love to get to know you.</p>
-            <p class="note">If you're down for <em>{activity}</em>
-            sometime (as a <em>{monster}</em>), just tell me, if not tell me too.</p>
+        <div class="sign">
+            <div class="no">NO AWOO</div>
+            <div class="fine">$350 FINE</div>
         </div>
+        <div class="sign-cap">please keep this in mind going forward.</div>
+
+        <div class="card">
+            <p class="note">Honest reason I made this: werewolves were literally the first thing
+            we ever talked about. We barely talk, but I think you're really cute and I'd
+            genuinely love to get to know you.</p>
+            <p class="note">No pressure at all. If you're down for <em>{activity}</em>
+            sometime, just reply to my message. (Replying &ldquo;awoo&rdquo; counts. I&rsquo;ll cover the fine.)</p>
+        </div>
+
+        {img_tag("sad_wolf.jpg", "meme")}
+        <div class="meme-cap">me after sending this, waiting for your reply</div>
         """,
         unsafe_allow_html=True,
     )
 
     with st.container(key="back"):
-        st.button("start over", on_click=restart, use_container_width=True)
+        st.button("take it again", on_click=restart, use_container_width=True)
 
 
-{1: intro, 2: questions, 3: reveal}[st.session_state.step]()
+{1: intro, 2: page_two, 3: page_three, 4: result}[st.session_state.step]()
