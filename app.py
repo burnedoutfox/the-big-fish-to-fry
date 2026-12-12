@@ -101,13 +101,13 @@ h1.big i { color: var(--accent); }
 .q span { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--dim); display: block; margin-bottom: .35rem; }
 
 /* radio options as a plain list, no circles */
-[data-testid="stElementContainer"]:has([data-testid="stRadio"]), [data-testid="stRadio"] { width: 100% !important; }
+[data-id="stElementContainer"]:has([data-id="stRadio"]), [data-id="stRadio"] { width: 100% !important; }
 div[role="radiogroup"] { gap: 0 !important; flex-direction: column !important; border-top: 1px solid var(--line); width: 100%; }
 div[role="radiogroup"] > div { width: 100%; border-bottom: 1px solid var(--line); border-left: 2px solid transparent; }
 div[role="radiogroup"] > div:has(input:checked) { border-left-color: var(--accent); background: var(--card); }
-[data-testid="stRadioOption"] { width: 100%; margin: 0 !important; padding: .85rem .8rem !important; cursor: pointer; }
-[data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none !important; }
-[data-testid="stRadioOption"] p { font-family: 'IBM Plex Mono', monospace !important; font-size: .9rem !important; margin: 0; }
+[data-id="stRadioOption"] { width: 100%; margin: 0 !important; padding: .85rem .8rem !important; cursor: pointer; }
+[data-id="stRadioOption"] > div > div:first-child:not([data-id]) { display: none !important; }
+[data-id="stRadioOption"] p { font-family: 'IBM Plex Mono', monospace !important; font-size: .9rem !important; margin: 0; }
 div[role="radiogroup"] > div:has(input:checked) p { color: #fff !important; }
 
 .stButton > button {
@@ -172,8 +172,8 @@ div[role="radiogroup"] > div:has(input:checked) p { color: #fff !important; }
 .note + .note { margin-top: 1rem; }
 .note em { font-style: normal; color: var(--accent); }
 
-[data-testid="stAlert"] { background: transparent !important; border: 1px solid var(--line) !important; border-radius: 3px !important; }
-[data-testid="stAlert"] * { font-family: 'IBM Plex Mono', monospace !important; font-size: .8rem !important; color: var(--dim) !important; }
+[data-id="stAlert"] { background: transparent !important; border: 1px solid var(--line) !important; border-radius: 3px !important; }
+[data-id="stAlert"] * { font-family: 'IBM Plex Mono', monospace !important; font-size: .8rem !important; color: var(--dim) !important; }
 
 @media (max-width: 380px) { h1.big { font-size: 2.6rem; } }
 </style>
@@ -212,7 +212,7 @@ def intro():
         {img_tag("howl.jpg", "howl")}
         <div class="tag">// <b>01</b> of 03</div>
         <h1 class="big">are you a<br><i>werewolf?</i></h1>
-        <p class="copy">a scientifically questionable test.<br>
+        <p class="copy">a real test made by vampire experts.<br>
         three questions. answer honestly. the moon is watching.</p>
         """,
         unsafe_allow_html=True,
