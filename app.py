@@ -8,22 +8,22 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-CREATURES = ["Vampire", "Werewolf", "Fallen Angel", "Ghost / Phantom"]
+CREATURES = ["Vampire", "Werewolf", "Angel", "Siren"]
 HANGOUTS = [
-    "Late-night drive + good playlist",
+    "Listening to music",
     "Grabbing coffee",
     "Thrift run",
     "Gaming / arcade",
-    "Just vibing & talking",
+    "Just chilling and talking",
 ]
 
 # how each answer reads inside the final message
 HANGOUT_PHRASE = {
-    "Late-night drive + good playlist": "a late-night drive with a good playlist",
+    "Listening to music": "Listening to music",
     "Grabbing coffee": "grabbing coffee",
     "Thrift run": "a thrift run",
     "Gaming / arcade": "the arcade or some gaming",
-    "Just vibing & talking": "just hanging out and talking",
+    "Just chilling and talking": "just hanging out and talking",
 }
 
 CSS = """
@@ -195,8 +195,8 @@ def reveal():
         </div>
 
         <div class="card">
-            <p class="note">Honest reason I coded this: we barely talk, but I think you're
-            really cute and I'd genuinely love to get to know you.</p>
+            <p class="note">Hey Shahd, Tbh the reason I coded this: we barely talk, but I think you're
+            really cute and i enjoyed talking to you so ,I'd genuinely love to get to know you.</p>
             <p class="note">If you're down for <em>{activity}</em>
             sometime (as a <em>{monster}</em>), just tell me, if not tell me too.</p>
         </div>
