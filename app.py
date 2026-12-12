@@ -151,7 +151,7 @@ def intro():
         """
         <div class="tag">// <b>01</b> of 03</div>
         <h1 class="big">big fish<br><i>to fry.</i></h1>
-        <p class="copy">two questions, no wrong answers.
+        <p class="copy">two questions.
         the point of it is at the end.</p>
         """,
         unsafe_allow_html=True,
@@ -197,8 +197,8 @@ def reveal():
         <div class="card">
             <p class="note">Honest reason I coded this: we barely talk, but I think you're
             really cute and I'd genuinely love to get to know you.</p>
-            <p class="note">No pressure at all. If you're down for <em>{activity}</em>
-            sometime (even if you did pick <em>{monster}</em>), just reply to my message.</p>
+            <p class="note">If you're down for <em>{activity}</em>
+            sometime (as a <em>{monster}</em>), just tell me, if not tell me too.</p>
         </div>
         """,
         unsafe_allow_html=True,
