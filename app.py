@@ -10,41 +10,28 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
-# each option has a "wolf points" value that feeds the certainty score
-Q1 = {
+# wolf points feed the certainty score
+MOON = {
     "q": "The full moon rises. What do you say?",
     "options": {
-        "awoo": 3,
-        "awoooooooooooo": 4,
-        "nothing. I just stare at it menacingly": 2,
-        "“is it just me or is it hairy in here”": 3,
+        "awooo": 5,
+        "awwwoooooooo": 9,
+        "I just stare at it": 3,
+        "hair starts growing and my fangs show": 13,
     },
 }
-Q2 = {
-    "q": "How do you feel about squirrels?",
-    "options": {
-        "neutral. they live their life, I live mine": 0,
-        "deeply suspicious of them": 2,
-        "I could take one": 3,
-        "I have chased one before and I’m not proud of it": 4,
-    },
+OTHER = {
+    "q": "If you wanna be something different, what do you choose?",
+    "options": ["Vampire", "Siren", "Angel", "Banshee"],
 }
-Q3 = {
-    "q": "Someone throws a stick. You:",
-    "options": {
-        "pretend I didn’t see it": 1,
-        "go get it, but with dignity": 3,
-        "already gone. I’m getting it": 4,
-        "bring back a bigger stick": 4,
-    },
-}
+# how each hangout reads inside the final message
 HANGOUTS = {
-    "Late-night drive + good playlist": "a late-night drive with a good playlist",
-    "Grabbing coffee": "grabbing coffee",
-    "Thrift run": "a thrift run",
-    "Gaming / arcade": "the arcade or some gaming",
-    "Just vibing & talking": "just hanging out and talking",
+    "Arcade": "the arcade",
+    "Chilling and talking": "just chilling and talking",
+    "Listening to music": "listening to some music together",
+    "Getting coffee": "getting coffee",
 }
+
 
 IMG_DIR = Path(__file__).parent
 
@@ -193,7 +180,7 @@ div[role="radiogroup"] > div:has(input:checked) p { color: #fff !important; }
 """
 st.markdown(CSS, unsafe_allow_html=True)
 
-TOTAL = 4
+TOTAL = 3
 
 if "step" not in st.session_state:
     st.session_state.step = 1
@@ -223,55 +210,40 @@ def intro():
     st.markdown(
         f"""
         {img_tag("howl.jpg", "howl")}
-        <div class="tag">// <b>01</b> of 04</div>
+        <div class="tag">// <b>01</b> of 03</div>
         <h1 class="big">are you a<br><i>werewolf?</i></h1>
         <p class="copy">a scientifically questionable test.<br>
-        four questions. answer honestly. the moon is watching.</p>
+        three questions. answer honestly. the moon is watching.</p>
         """,
         unsafe_allow_html=True,
     )
     st.button("begin test", on_click=go, args=(2,), use_container_width=True)
 
 
-def page_two():
+def questions():
     tag(2)
-    a1 = ask("q1", Q1["q"], Q1["options"], "a1")
-    a2 = ask("q2", Q2["q"], Q2["options"], "a2")
-    if st.button("next", use_container_width=True):
-        if a1 is None or a2 is None:
-            st.warning("answer both. the moon insists.")
+    moon = ask("q1", MOON["q"], MOON["options"], "q1")
+    other = ask("q2", OTHER["q"], OTHER["options"], "q2")
+    hang = ask("q3", "Ideal low-key hangout (in human form):", HANGOUTS, "q3")
+    if st.button("get results", use_container_width=True):
+        if None in (moon, other, hang):
+            st.warning("answer all three. the moon insists.")
         else:
-            st.session_state.answers.update(howl=a1, squirrels=a2)
+            st.session_state.answers.update(moon=moon, other=other, hangout=hang)
             go(3)
             st.rerun()
 
 
-def page_three():
-    tag(3)
-    a3 = ask("q3", Q3["q"], Q3["options"], "a3")
-    a4 = ask("q4", "Ideal low-key hangout (in human form):", HANGOUTS, "a4")
-    if st.button("get results", use_container_width=True):
-        if a3 is None or a4 is None:
-            st.warning("answer both. the moon insists.")
-        else:
-            st.session_state.answers.update(stick=a3, hangout=a4)
-            go(4)
-            st.rerun()
-
-
 def certainty():
-    a = st.session_state.answers
-    pts = Q1["options"][a["howl"]] + Q2["options"][a["squirrels"]] + Q3["options"][a["stick"]]
     # nobody scores below 87%. that's just science.
-    return min(100, 87 + pts)
+    return min(100, 87 + MOON["options"][st.session_state.answers["moon"]])
 
 
 def result():
-    tag(4)
+    tag(3)
     a = st.session_state.answers
     pct = certainty()
     activity = html.escape(HANGOUTS[a["hangout"]])
-    howl = html.escape(a["howl"])
 
     st.markdown(
         f"""
@@ -280,9 +252,9 @@ def result():
         <div class="bar"><div style="width:{pct}%"></div></div>
 
         <div class="picks">
-            <span class="k">howl</span><span>{howl}</span>
-            <span class="k">squirrels</span><span>{html.escape(a["squirrels"])}</span>
-            <span class="k">stick</span><span>{html.escape(a["stick"])}</span>
+            <span class="k">howl</span><span>{html.escape(a["moon"])}</span>
+            <span class="k">in denial</span><span>would rather be {"an" if a["other"][0] in "AEIOU" else "a"} {html.escape(a["other"].lower())}</span>
+            <span class="k">hangout</span><span>{html.escape(a["hangout"].lower())}</span>
         </div>
 
         <div class="sign">
@@ -309,4 +281,4 @@ def result():
         st.button("take it again", on_click=restart, use_container_width=True)
 
 
-{1: intro, 2: page_two, 3: page_three, 4: result}[st.session_state.step]()
+{1: intro, 2: questions, 3: result}[st.session_state.step]()
