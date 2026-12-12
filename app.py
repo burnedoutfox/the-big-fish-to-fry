@@ -100,34 +100,27 @@ h1.big i { color: var(--accent); }
 }
 .q span { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--dim); display: block; margin-bottom: .35rem; }
 
-/* radio options as a plain list, no circles */
-[data-testid="stRadio"], [data-testid="stRadio"] > div { width: 100% !important; }
-div[role="radiogroup"] {
-    gap: 0 !important;
-    flex-direction: column !important;
-    border-top: 1px solid var(--line);
-    width: 100%;
-}
-div[role="radiogroup"] > label[data-baseweb="radio"] {
+/* radio options as a plain list, no circles (works on old and new streamlit) */
+[data-testid="stElementContainer"]:has([data-testid="stRadio"]), [data-testid="stRadio"], [data-testid="stRadio"] > div { width: 100% !important; }
+div[role="radiogroup"] { gap: 0 !important; flex-direction: column !important; border-top: 1px solid var(--line); width: 100%; }
+div[role="radiogroup"] > div, div[role="radiogroup"] > label[data-baseweb="radio"] {
     width: 100%;
     margin: 0 !important;
-    padding: .85rem .8rem !important;
     border-bottom: 1px solid var(--line);
     border-left: 2px solid transparent;
-    cursor: pointer;
 }
-div[role="radiogroup"] > label[data-baseweb="radio"]:has(input:checked) {
+div[role="radiogroup"] > div:has(input:checked), div[role="radiogroup"] > label[data-baseweb="radio"]:has(input:checked) {
     border-left-color: var(--accent);
     background: var(--card);
 }
-/* the circle is the label's first child div */
-div[role="radiogroup"] > label[data-baseweb="radio"] > div:first-child { display: none !important; }
-div[role="radiogroup"] label p {
-    font-family: 'IBM Plex Mono', monospace !important;
-    font-size: .9rem !important;
-    margin: 0;
+[data-testid="stRadioOption"], div[role="radiogroup"] > label[data-baseweb="radio"] {
+    width: 100%; margin: 0 !important; padding: .85rem .8rem !important; cursor: pointer;
 }
-div[role="radiogroup"] > label:has(input:checked) p { color: #fff !important; }
+/* hide the circles */
+[data-testid="stRadioOption"] > div > div:first-child:not([data-testid]),
+div[role="radiogroup"] > label[data-baseweb="radio"] > div:first-child { display: none !important; }
+div[role="radiogroup"] p { font-family: 'IBM Plex Mono', monospace !important; font-size: .9rem !important; margin: 0; }
+div[role="radiogroup"] > div:has(input:checked) p, div[role="radiogroup"] > label:has(input:checked) p { color: #fff !important; }
 
 .stButton > button {
     width: 100%;
@@ -263,6 +256,12 @@ def result():
     a = st.session_state.answers
     pct = certainty()
     activity = html.escape(HANGOUTS[a["hangout"]])
+    if a["other"] in ("Vampire", "Siren", "Angel"):
+        label = "in denial"
+        other = f'would rather be {"an" if a["other"][0] in "AEIOU" else "a"} {a["other"].lower()}'
+    else:
+        label = "loyalty"
+        other = "would never give up their roots"
 
     st.markdown(
         f"""
@@ -272,7 +271,7 @@ def result():
 
         <div class="picks">
             <span class="k">howl</span><span>{html.escape(a["moon"])}</span>
-            <span class="k">in denial</span><span>would rather be {"an" if a["other"][0] in "AEIOU" else "a"} {html.escape(a["other"].lower())}</span>
+            <span class="k">{label}</span><span>{other}</span>
             <span class="k">hangout</span><span>{html.escape(a["hangout"].lower())}</span>
         </div>
 
