@@ -101,14 +101,33 @@ h1.big i { color: var(--accent); }
 .q span { font-family: 'IBM Plex Mono', monospace; font-size: .75rem; color: var(--dim); display: block; margin-bottom: .35rem; }
 
 /* radio options as a plain list, no circles */
-[data-id="stElementContainer"]:has([data-id="stRadio"]), [data-id="stRadio"] { width: 100% !important; }
-div[role="radiogroup"] { gap: 0 !important; flex-direction: column !important; border-top: 1px solid var(--line); width: 100%; }
-div[role="radiogroup"] > div { width: 100%; border-bottom: 1px solid var(--line); border-left: 2px solid transparent; }
-div[role="radiogroup"] > div:has(input:checked) { border-left-color: var(--accent); background: var(--card); }
-[data-id="stRadioOption"] { width: 100%; margin: 0 !important; padding: .85rem .8rem !important; cursor: pointer; }
-[data-id="stRadioOption"] > div > div:first-child:not([data-id]) { display: none !important; }
-[data-id="stRadioOption"] p { font-family: 'IBM Plex Mono', monospace !important; font-size: .9rem !important; margin: 0; }
-div[role="radiogroup"] > div:has(input:checked) p { color: #fff !important; }
+[data-testid="stRadio"], [data-testid="stRadio"] > div { width: 100% !important; }
+div[role="radiogroup"] {
+    gap: 0 !important;
+    flex-direction: column !important;
+    border-top: 1px solid var(--line);
+    width: 100%;
+}
+div[role="radiogroup"] > label[data-baseweb="radio"] {
+    width: 100%;
+    margin: 0 !important;
+    padding: .85rem .8rem !important;
+    border-bottom: 1px solid var(--line);
+    border-left: 2px solid transparent;
+    cursor: pointer;
+}
+div[role="radiogroup"] > label[data-baseweb="radio"]:has(input:checked) {
+    border-left-color: var(--accent);
+    background: var(--card);
+}
+/* the circle is the label's first child div */
+div[role="radiogroup"] > label[data-baseweb="radio"] > div:first-child { display: none !important; }
+div[role="radiogroup"] label p {
+    font-family: 'IBM Plex Mono', monospace !important;
+    font-size: .9rem !important;
+    margin: 0;
+}
+div[role="radiogroup"] > label:has(input:checked) p { color: #fff !important; }
 
 .stButton > button {
     width: 100%;
@@ -172,8 +191,8 @@ div[role="radiogroup"] > div:has(input:checked) p { color: #fff !important; }
 .note + .note { margin-top: 1rem; }
 .note em { font-style: normal; color: var(--accent); }
 
-[data-id="stAlert"] { background: transparent !important; border: 1px solid var(--line) !important; border-radius: 3px !important; }
-[data-id="stAlert"] * { font-family: 'IBM Plex Mono', monospace !important; font-size: .8rem !important; color: var(--dim) !important; }
+[data-testid="stAlert"] { background: transparent !important; border: 1px solid var(--line) !important; border-radius: 3px !important; }
+[data-testid="stAlert"] * { font-family: 'IBM Plex Mono', monospace !important; font-size: .8rem !important; color: var(--dim) !important; }
 
 @media (max-width: 380px) { h1.big { font-size: 2.6rem; } }
 </style>
@@ -268,7 +287,7 @@ def result():
             we ever talked about. We barely talk, and I think you're really cute and i enjoyed talking to u so, I'd
             genuinely love to get to know you.</p>
             <p class="note"> If you're down for <em>{activity}</em>
-            sometime, just tell me and if not also tell me :> (Replying &ldquo;awoo&rdquo; counts. I&rsquo; pay the fine btw.)</p>
+            sometime, just tell me and if not also tell me :> (Replying &ldquo;awoo&rdquo; counts. I&rsquo;ll pay the fine btw.)</p>
         </div>
 
         {img_tag("sad_wolf.jpg", "meme")}
