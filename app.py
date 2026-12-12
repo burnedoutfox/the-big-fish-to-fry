@@ -22,7 +22,7 @@ MOON = {
 }
 OTHER = {
     "q": "If you wanna be something different, what do you choose?",
-    "options": ["Vampire", "Siren", "Angel", "Banshee"],
+    "options": ["Vampire", "Siren", "Angel", "i would never give up my roots"],
 }
 # how each hangout reads inside the final message
 HANGOUTS = {
@@ -264,11 +264,11 @@ def result():
         <div class="sign-cap">please keep this in mind going forward.</div>
 
         <div class="card">
-            <p class="note">Honest reason I made this: werewolves were literally the first thing
-            we ever talked about. We barely talk, but I think you're really cute and I'd
+            <p class="note">tbh the reason I made this: werewolves were the first thing
+            we ever talked about. We barely talk, and I think you're really cute and i enjoyed talking to u so, I'd
             genuinely love to get to know you.</p>
-            <p class="note">No pressure at all. If you're down for <em>{activity}</em>
-            sometime, just reply to my message. (Replying &ldquo;awoo&rdquo; counts. I&rsquo;ll cover the fine.)</p>
+            <p class="note"> If you're down for <em>{activity}</em>
+            sometime, just tell me and if not also tell ne :> (Replying &ldquo;awoo&rdquo; counts. I&rsquo;pay the fine btw.)</p>
         </div>
 
         {img_tag("sad_wolf.jpg", "meme")}
